@@ -484,6 +484,52 @@
     }
   });
 
+  /* ── Liste des contenus : sélection multiple et suppression groupée ── */
+  const bulk = $('#bulk-bar');
+  if (bulk) {
+    const boxes = () => $$('[data-sel]');
+    const checked = () => boxes().filter((b) => b.checked);
+    const all = $('[data-sel-all]');
+    let last = null;
+    const refresh = () => {
+      const on = checked();
+      bulk.hidden = on.length === 0;
+      $('#bulk-count').textContent = t('{n} sélectionné(s)').replace('{n}', String(on.length));
+      all.checked = on.length > 0 && on.length === boxes().length;
+      all.indeterminate = on.length > 0 && on.length < boxes().length;
+      boxes().forEach((b) => b.closest('tr').classList.toggle('is-selected', b.checked));
+    };
+    document.addEventListener('change', (e) => {
+      if (e.target === all) { boxes().forEach((b) => { b.checked = all.checked; }); refresh(); }
+      else if (e.target.matches('[data-sel]')) refresh();
+    });
+    // Maj + clic : sélectionne tout l'intervalle entre deux cases.
+    document.addEventListener('click', (e) => {
+      const box = e.target.closest('[data-sel]');
+      if (!box) return;
+      if (e.shiftKey && last && last !== box) {
+        const list = boxes();
+        const [a, b] = [list.indexOf(last), list.indexOf(box)].sort((x, y) => x - y);
+        list.slice(a, b + 1).forEach((x) => { x.checked = box.checked; });
+        refresh();
+      }
+      last = box;
+    });
+    $('[data-bulk-clear]').addEventListener('click', () => { boxes().forEach((b) => { b.checked = false; }); refresh(); });
+    $('[data-bulk-delete]').addEventListener('click', async () => {
+      const on = checked();
+      if (!on.length) return;
+      const online = on.filter((b) => b.dataset.visible).length;
+      const lines = [t('Cette action est définitive.')];
+      if (online) lines.push(t('{v} en ligne : leur adresse répondra par une erreur 404. Pour rediriger une adresse, supprime le contenu seul.').replace('{v}', String(online)));
+      if (on.some((b) => b.dataset.home)) lines.push(t('La page d’accueil fait partie de la sélection.'));
+      const ok = await askUser({ title: t('Supprimer {n} contenus ?').replace('{n}', String(on.length)), text: lines.join(' '), ok: t('Supprimer'), danger: true });
+      if (!ok) return;
+      const res = await api('api/delete-many', { ids: on.map((b) => b.value) });
+      if (res.ok) location.reload();
+    });
+  }
+
   /* ── Page Médias ── */
   const mediaGrid = $('#media-grid');
   if (mediaGrid && D.media) {

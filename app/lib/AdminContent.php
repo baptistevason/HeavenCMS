@@ -211,6 +211,28 @@ final class AdminContent
         Site::single(Content::entry($item), true, $item);
     }
 
+    /** Suppression de plusieurs contenus d'un coup (cases à cocher de la liste) : jusqu'à 200, index de recherche écrit une fois. */
+    public static function deleteMany(array $user): never
+    {
+        $data = Req::wantsJson() ? Req::json() : $_POST;
+        $ids = array_values(array_unique(array_filter(array_map(
+            static fn (mixed $id): string => preg_replace('/[^a-z0-9]/', '', (string) $id) ?? '',
+            array_slice((array) ($data['ids'] ?? []), 0, 200)
+        ), static fn (string $id): bool => $id !== '')));
+        if (!$ids) {
+            Http::json(['ok' => false, 'error' => t('Aucun contenu sélectionné.')], 422);
+        }
+        $known = Content::index();
+        $ids = array_values(array_filter($ids, static fn (string $id): bool => isset($known[$id])));
+        Content::batch(static function () use ($ids): void {
+            foreach ($ids as $id) {
+                Content::delete($id);
+            }
+        });
+        Session::flash('ok', t('{n} contenu(s) supprimé(s).', ['n' => count($ids)]));
+        Http::json(['ok' => true, 'deleted' => count($ids)]);
+    }
+
     public static function delete(array $user): never
     {
         $data = Req::wantsJson() ? Req::json() : $_POST;
