@@ -2203,4 +2203,7 @@ return [
     'Supprimer {n} contenus ?' => '{n} Inhalte löschen?',
     '{v} en ligne : leur adresse répondra par une erreur 404. Pour rediriger une adresse, supprime le contenu seul.' => '{v} davon online: Ihre Adresse liefert einen 404-Fehler. Um eine Adresse umzuleiten, lösche den Inhalt einzeln.',
     'La page d’accueil fait partie de la sélection.' => 'Die Startseite gehört zur Auswahl.',
+    'Sélectionner les {total} contenus de ce filtre' => 'Alle {total} Inhalte dieses Filters auswählen',
+    'Il en reste {r} : relance la suppression.' => '{r} übrig: Löschvorgang erneut starten.',
+    'Par sécurité, {m} contenus au plus sont supprimés à la fois : relance ensuite.' => 'Aus Sicherheitsgründen werden höchstens {m} Inhalte auf einmal gelöscht: Danach erneut starten.',
 ];

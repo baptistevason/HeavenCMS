@@ -2203,4 +2203,7 @@ return [
     'Supprimer {n} contenus ?' => 'Eliminar {n} conteúdos?',
     '{v} en ligne : leur adresse répondra par une erreur 404. Pour rediriger une adresse, supprime le contenu seul.' => '{v} online: o endereço devolverá um erro 404. Para redirecionar um endereço, elimina esse conteúdo isoladamente.',
     'La page d’accueil fait partie de la sélection.' => 'A página inicial faz parte da seleção.',
+    'Sélectionner les {total} contenus de ce filtre' => 'Selecionar os {total} conteúdos deste filtro',
+    'Il en reste {r} : relance la suppression.' => 'Restam {r}: volta a lançar a eliminação.',
+    'Par sécurité, {m} contenus au plus sont supprimés à la fois : relance ensuite.' => 'Por segurança, são eliminados no máximo {m} conteúdos de cada vez: volta a lançar depois.',
 ];

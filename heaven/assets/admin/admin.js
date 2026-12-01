@@ -490,17 +490,26 @@
     const boxes = () => $$('[data-sel]');
     const checked = () => boxes().filter((b) => b.checked);
     const all = $('[data-sel-all]');
+    const allBtn = $('#bulk-all');
+    const total = Number(bulk.dataset.total) || 0;
     let last = null;
+    let everything = false; // tous les contenus du filtre, y compris ceux des autres pages
     const refresh = () => {
       const on = checked();
+      const full = on.length > 0 && on.length === boxes().length;
+      if (!full) everything = false;
       bulk.hidden = on.length === 0;
-      $('#bulk-count').textContent = t('{n} sélectionné(s)').replace('{n}', String(on.length));
-      all.checked = on.length > 0 && on.length === boxes().length;
-      all.indeterminate = on.length > 0 && on.length < boxes().length;
+      $('#bulk-count').textContent = t('{n} sélectionné(s)').replace('{n}', String(everything ? total : on.length));
+      all.checked = full;
+      all.indeterminate = on.length > 0 && !full;
       boxes().forEach((b) => b.closest('tr').classList.toggle('is-selected', b.checked));
+      if (allBtn) {
+        allBtn.hidden = !full || everything;
+        allBtn.textContent = (allBtn.dataset.label || '').replace('{total}', String(total));
+      }
     };
     document.addEventListener('change', (e) => {
-      if (e.target === all) { boxes().forEach((b) => { b.checked = all.checked; }); refresh(); }
+      if (e.target === all) { boxes().forEach((b) => { b.checked = all.checked; }); everything = false; refresh(); }
       else if (e.target.matches('[data-sel]')) refresh();
     });
     // Maj + clic : sélectionne tout l'intervalle entre deux cases.
@@ -515,17 +524,23 @@
       }
       last = box;
     });
-    $('[data-bulk-clear]').addEventListener('click', () => { boxes().forEach((b) => { b.checked = false; }); refresh(); });
+    if (allBtn) allBtn.addEventListener('click', () => { everything = true; refresh(); });
+    $('[data-bulk-clear]').addEventListener('click', () => { boxes().forEach((b) => { b.checked = false; }); everything = false; refresh(); });
     $('[data-bulk-delete]').addEventListener('click', async () => {
       const on = checked();
       if (!on.length) return;
-      const online = on.filter((b) => b.dataset.visible).length;
+      const n = everything ? total : on.length;
+      const online = everything ? Number(bulk.dataset.online) || 0 : on.filter((b) => b.dataset.visible).length;
+      const home = everything ? !!bulk.dataset.home : on.some((b) => b.dataset.home);
+      const max = Number(bulk.dataset.max) || 1000;
       const lines = [t('Cette action est définitive.')];
       if (online) lines.push(t('{v} en ligne : leur adresse répondra par une erreur 404. Pour rediriger une adresse, supprime le contenu seul.').replace('{v}', String(online)));
-      if (on.some((b) => b.dataset.home)) lines.push(t('La page d’accueil fait partie de la sélection.'));
-      const ok = await askUser({ title: t('Supprimer {n} contenus ?').replace('{n}', String(on.length)), text: lines.join(' '), ok: t('Supprimer'), danger: true });
+      if (home) lines.push(t('La page d’accueil fait partie de la sélection.'));
+      if (n > max) lines.push(t('Par sécurité, {m} contenus au plus sont supprimés à la fois : relance ensuite.').replace('{m}', String(max)));
+      const ok = await askUser({ title: t('Supprimer {n} contenus ?').replace('{n}', String(n)), text: lines.join(' '), ok: t('Supprimer'), danger: true });
       if (!ok) return;
-      const res = await api('api/delete-many', { ids: on.map((b) => b.value) });
+      const body = everything ? { all: true, type: bulk.dataset.type, status: bulk.dataset.status, q: bulk.dataset.q } : { ids: on.map((b) => b.value) };
+      const res = await api('api/delete-many', body);
       if (res.ok) location.reload();
     });
   }

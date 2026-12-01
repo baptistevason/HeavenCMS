@@ -2203,4 +2203,7 @@ return [
     'Supprimer {n} contenus ?' => 'Eliminare {n} contenuti?',
     '{v} en ligne : leur adresse répondra par une erreur 404. Pour rediriger une adresse, supprime le contenu seul.' => '{v} online: il loro indirizzo restituirà un errore 404. Per reindirizzare un indirizzo, elimina quel contenuto da solo.',
     'La page d’accueil fait partie de la sélection.' => 'La home page fa parte della selezione.',
+    'Sélectionner les {total} contenus de ce filtre' => 'Seleziona tutti i {total} contenuti di questo filtro',
+    'Il en reste {r} : relance la suppression.' => 'Ne restano {r}: rilancia l’eliminazione.',
+    'Par sécurité, {m} contenus au plus sont supprimés à la fois : relance ensuite.' => 'Per sicurezza vengono eliminati al massimo {m} contenuti alla volta: rilancia poi.',
 ];

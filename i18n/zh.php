@@ -2203,4 +2203,7 @@ return [
     'Supprimer {n} contenus ?' => '删除 {n} 项内容？',
     '{v} en ligne : leur adresse répondra par une erreur 404. Pour rediriger une adresse, supprime le contenu seul.' => '其中 {v} 项在线：其地址将返回 404 错误。如需重定向地址，请单独删除该内容。',
     'La page d’accueil fait partie de la sélection.' => '主页包含在所选内容中。',
+    'Sélectionner les {total} contenus de ce filtre' => '选择此筛选条件下的全部 {total} 项内容',
+    'Il en reste {r} : relance la suppression.' => '还剩 {r} 项：请再次执行删除。',
+    'Par sécurité, {m} contenus au plus sont supprimés à la fois : relance ensuite.' => '出于安全考虑，每次最多删除 {m} 项内容：之后请再次执行。',
 ];

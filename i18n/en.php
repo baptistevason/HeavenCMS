@@ -2203,4 +2203,7 @@ return [
     'Supprimer {n} contenus ?' => 'Delete {n} items?',
     '{v} en ligne : leur adresse répondra par une erreur 404. Pour rediriger une adresse, supprime le contenu seul.' => '{v} of them online: their address will return a 404 error. To redirect an address, delete that item on its own.',
     'La page d’accueil fait partie de la sélection.' => 'The home page is part of the selection.',
+    'Sélectionner les {total} contenus de ce filtre' => 'Select all {total} items in this filter',
+    'Il en reste {r} : relance la suppression.' => '{r} remain: run the deletion again.',
+    'Par sécurité, {m} contenus au plus sont supprimés à la fois : relance ensuite.' => 'For safety, at most {m} items are deleted at a time: run it again afterwards.',
 ];

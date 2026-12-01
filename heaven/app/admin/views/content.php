@@ -70,8 +70,13 @@ $home = (string) Settings::get('home');
       </tbody>
     </table>
   </div>
-  <div class="bulk-bar" id="bulk-bar" hidden role="region" aria-label="<?= e(t('Actions sur la sélection')) ?>">
+  <div class="bulk-bar" id="bulk-bar" hidden role="region" aria-label="<?= e(t('Actions sur la sélection')) ?>"
+       data-total="<?= (int) $v['total'] ?>" data-online="<?= (int) $v['online'] ?>" data-home="<?= $v['hasHome'] ? '1' : '' ?>" data-max="<?= (int) $v['max'] ?>"
+       data-type="<?= e($v['type']) ?>" data-status="<?= e($v['status']) ?>" data-q="<?= e($v['q']) ?>">
     <span class="bulk-count" id="bulk-count" aria-live="polite"></span>
+    <?php if ($v['total'] > count($v['entries'])): ?>
+      <button class="btn btn-sm btn-link" type="button" id="bulk-all" hidden data-label="<?= e(t('Sélectionner les {total} contenus de ce filtre')) ?>"></button>
+    <?php endif ?>
     <button class="btn btn-sm" type="button" data-bulk-clear><?= e(t('Tout désélectionner')) ?></button>
     <button class="btn btn-sm btn-bad" type="button" data-bulk-delete><?= Icons::svg('trash') ?><?= e(t('Supprimer la sélection')) ?></button>
   </div>

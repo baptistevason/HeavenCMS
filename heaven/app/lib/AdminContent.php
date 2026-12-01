@@ -12,26 +12,37 @@ final class AdminContent
 {
     /** Contenus affichés par page dans la liste. */
     private const PER_PAGE = 50;
+    /** Contenus supprimables d'un seul envoi (sélection groupée). */
+    private const MAX_BULK = 1000;
+
+    /** Contenus correspondant aux filtres de la liste (type, statut, recherche), tous, avant pagination. */
+    private static function filtered(string $type, string $status, string $q): array
+    {
+        $q = mb_strtolower(trim($q));
+        return array_filter(Content::index(), function (array $e) use ($type, $status, $q): bool {
+            return ($type === '' || $e['type'] === $type)
+                && ($status === '' || ($status === 'scheduled' ? $e['status'] === 'published' && $e['date'] > time() : $e['status'] === $status))
+                && ($q === '' || str_contains(mb_strtolower($e['title'] . ' ' . $e['slug']), $q));
+        });
+    }
 
     public static function list(array $user): never
     {
         $type = Req::query('type');
         $status = Req::query('status');
-        $q = mb_strtolower(trim(Req::query('q')));
-        $entries = array_filter(Content::index(), function (array $e) use ($type, $status, $q): bool {
-            return ($type === '' || $e['type'] === $type)
-                && ($status === '' || ($status === 'scheduled' ? $e['status'] === 'published' && $e['date'] > time() : $e['status'] === $status))
-                && ($q === '' || str_contains(mb_strtolower($e['title'] . ' ' . $e['slug']), $q));
-        });
+        $entries = self::filtered($type, $status, Req::query('q'));
         uasort($entries, fn ($a, $b) => $b['updated'] <=> $a['updated']);
         // Liste paginée : avec des milliers de contenus, tout afficher d'un coup fige le navigateur (des dizaines de milliers
         // d'éléments à dessiner). La recherche et les filtres portent toujours sur tous les contenus.
         $total = count($entries);
         $pages = max(1, (int) ceil($total / self::PER_PAGE));
         $page = min($pages, max(1, (int) Req::query('p')));
+        // Ce que contient le filtre entier (pour « tout sélectionner ») : contenus en ligne, page d'accueil.
+        $online = count(array_filter($entries, static fn (array $e): bool => Content::visible($e)));
+        $hasHome = isset($entries[(string) Settings::get('home')]);
         $entries = array_slice($entries, ($page - 1) * self::PER_PAGE, self::PER_PAGE, true);
         Admin::view('content', ['entries' => $entries, 'type' => $type, 'status' => $status, 'q' => Req::query('q'),
-            'total' => $total, 'page' => $page, 'pages' => $pages], t('Contenus'));
+            'total' => $total, 'page' => $page, 'pages' => $pages, 'online' => $online, 'hasHome' => $hasHome, 'max' => self::MAX_BULK], t('Contenus'));
     }
 
     public static function create(array $user, string $type): never
@@ -211,26 +222,29 @@ final class AdminContent
         Site::single(Content::entry($item), true, $item);
     }
 
-    /** Suppression de plusieurs contenus d'un coup (cases à cocher de la liste) : jusqu'à 200, index de recherche écrit une fois. */
+    /**
+     * Suppression de plusieurs contenus d'un coup : ceux cochés (« ids »), ou tous ceux d'un filtre (« all » avec type, statut
+     * et recherche de la liste). Jusqu'à MAX_BULK par envoi ; le reste est signalé pour relancer.
+     */
     public static function deleteMany(array $user): never
     {
         $data = Req::wantsJson() ? Req::json() : $_POST;
-        $ids = array_values(array_unique(array_filter(array_map(
-            static fn (mixed $id): string => preg_replace('/[^a-z0-9]/', '', (string) $id) ?? '',
-            array_slice((array) ($data['ids'] ?? []), 0, 200)
-        ), static fn (string $id): bool => $id !== '')));
+        if (!empty($data['all'])) {
+            $ids = array_keys(self::filtered(Sanitize::text((string) ($data['type'] ?? ''), 20), Sanitize::text((string) ($data['status'] ?? ''), 20), Sanitize::text((string) ($data['q'] ?? ''), 200)));
+        } else {
+            $ids = array_values(array_unique(array_filter(array_map(
+                static fn (mixed $id): string => preg_replace('/[^a-z0-9]/', '', (string) $id) ?? '',
+                array_slice((array) ($data['ids'] ?? []), 0, self::MAX_BULK)
+            ), static fn (string $id): bool => $id !== '')));
+        }
         if (!$ids) {
             Http::json(['ok' => false, 'error' => t('Aucun contenu sélectionné.')], 422);
         }
-        $known = Content::index();
-        $ids = array_values(array_filter($ids, static fn (string $id): bool => isset($known[$id])));
-        Content::batch(static function () use ($ids): void {
-            foreach ($ids as $id) {
-                Content::delete($id);
-            }
-        });
-        Session::flash('ok', t('{n} contenu(s) supprimé(s).', ['n' => count($ids)]));
-        Http::json(['ok' => true, 'deleted' => count($ids)]);
+        $rest = max(0, count($ids) - self::MAX_BULK);
+        $deleted = Content::deleteMany(array_slice($ids, 0, self::MAX_BULK));
+        Session::flash($rest > 0 ? 'warn' : 'ok', t('{n} contenu(s) supprimé(s).', ['n' => $deleted])
+            . ($rest > 0 ? ' ' . t('Il en reste {r} : relance la suppression.', ['r' => $rest]) : ''));
+        Http::json(['ok' => true, 'deleted' => $deleted, 'remaining' => $rest]);
     }
 
     public static function delete(array $user): never

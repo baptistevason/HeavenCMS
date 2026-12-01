@@ -1029,3 +1029,6 @@ table.list tr.is-selected td{background:color-mix(in srgb,var(--brand) 7%,transp
 .bulk-bar{position:sticky;bottom:1rem;z-index:5;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:1rem;padding:.7rem 1rem;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 28px -12px rgb(20 20 40 / .35)}
 .bulk-bar[hidden]{display:none}
 .bulk-count{font-weight:600;margin-right:auto}
+
+.btn-link{background:none;border-color:transparent;color:var(--brand);text-decoration:underline}
+.btn-link[hidden]{display:none}

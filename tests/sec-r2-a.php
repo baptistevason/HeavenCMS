@@ -171,6 +171,24 @@ if (!in_array('--unit', $argv, true)) {
         check('suppression, puis échec de la réécriture de search.php : la page n’est plus servie par le cache',
             $hit($warm) && $del['status'] >= 500 && !isset($index()[$post['id'] ?? '']) && !$hit($after) && !str_contains($after['body'], 'SUPPRRDA'),
             json_encode([$del['status'], $after['status'], $after['headers']['x-cache'] ?? '-']));
+        // Suppression groupée (cases à cocher de la liste) : par identifiants, puis par filtre ; rien n'en reste, ni dans l'index,
+        // ni dans le cache, ni dans la recherche.
+        section('Liste des contenus : suppression groupée');
+        [$g1, $u1] = $publish('GROUPEUNRDA');
+        [$g2, $u2] = $publish('GROUPEDEUXRDA');
+        [$g3, $u3] = $publish('GROUPETROISRDA');
+        $many = $api('api/delete-many', ['ids' => [$g1['id'] ?? '', $g2['id'] ?? '']]);
+        check('suppression groupée par identifiants : les contenus choisis disparaissent, les autres restent',
+            $many['status'] === 200 && ($many['json']['deleted'] ?? 0) === 2 && !isset($index()[$g1['id'] ?? '']) && !isset($index()[$g2['id'] ?? '']) && isset($index()[$g3['id'] ?? '']),
+            json_encode([$many['status'], $many['json'] ?? null]));
+        check('suppression groupée : la page supprimée n’est plus servie', $visitor->req('GET', $u1)['status'] === 404 && $visitor->req('GET', $u3)['status'] === 200);
+        [$g4] = $publish('GROUPEQUATRERDA');
+        $byFilter = $api('api/delete-many', ['all' => true, 'type' => '', 'status' => '', 'q' => 'groupe']);
+        check('suppression groupée par filtre : tout ce que le filtre retient est supprimé',
+            $byFilter['status'] === 200 && ($byFilter['json']['deleted'] ?? 0) >= 2 && !isset($index()[$g3['id'] ?? '']) && !isset($index()[$g4['id'] ?? '']),
+            json_encode([$byFilter['status'], $byFilter['json'] ?? null]));
+        $none = $api('api/delete-many', ['ids' => []]);
+        check('suppression groupée sans sélection : refusée', $none['status'] === 422);
         // Nouvelle génération impossible à publier : cache/runtime.php retiré, une page rendue avant la purge (et écrite
         // après elle, avec l'ancienne génération) n'est jamais servie.
         [$post, $url, $warm] = $publish('GENRDA');
