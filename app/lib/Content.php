@@ -977,6 +977,68 @@ final class Content
         ];
     }
 
+    /**
+     * Supprime plusieurs contenus d'un coup : fichiers retirés, index des contenus écrit une seule fois, index de recherche
+     * mis à jour en groupe, cache vidé une fois. Aucune redirection (voir delete() pour en poser une). Renvoie le nombre
+     * de contenus réellement supprimés (un fichier que les droits du dossier empêchent de retirer est laissé tel quel).
+     */
+    public static function deleteMany(array $ids): int
+    {
+        // Identifiants en texte : un identifiant fait uniquement de chiffres devient un entier quand il sort d'array_keys().
+        $ids = array_values(array_unique(array_map('strval', array_filter($ids, 'is_scalar'))));
+        $written = false;
+        $removed = [];
+        $index = [];
+        try {
+            Store::locked(function () use ($ids, &$removed, &$index, &$written): void {
+                self::hold(null);
+                $index = self::index();
+                foreach ($ids as $id) {
+                    if (!preg_match('~^[a-z0-9]{1,40}$~', $id) || !isset($index[$id])) {
+                        continue;
+                    }
+                    $written = true;
+                    Store::delete('content/' . $id);
+                    if (is_file(Store::file('content/' . $id))) {
+                        continue;
+                    }
+                    unset($index[$id]);
+                    $removed[] = $id;
+                }
+                if (!$removed) {
+                    return;
+                }
+                self::writeIndex($index);
+                self::hold($index);
+                foreach ($removed as $id) {
+                    foreach (Store::names('revisions/' . $id) as $rev) {
+                        Store::delete($rev);
+                    }
+                    @rmdir(HEAVEN_DATA . '/revisions/' . $id);
+                }
+                if (in_array((string) Settings::get('home'), $removed, true)) {
+                    Settings::save(['home' => '']);
+                }
+            });
+            if ($removed) {
+                // Textes de recherche retirés en groupe : l'index (jusqu'à 16 Mo) n'est réécrit qu'une fois.
+                self::batch(static function () use ($index, $removed): void {
+                    foreach ($removed as $id) {
+                        $search = self::searchTexts($index, $id, null);
+                        if ($search !== null) {
+                            self::putSearch($search[0], $search[1], $search[2]);
+                        }
+                    }
+                });
+            }
+        } finally {
+            if ($written) {
+                Cache::purge();
+            }
+        }
+        return count($removed);
+    }
+
     public static function delete(string $id, string $redirectTo = ''): void
     {
         // Dès la première écriture, le cache est vidé même si une écriture suivante échoue (voir save()).

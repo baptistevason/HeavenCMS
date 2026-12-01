@@ -33,7 +33,7 @@ final class AdminStrings
             'Lien', 'Gras', 'Italique', 'Code', 'Surligner', 'Retirer le lien', 'Coller une adresse ou chercher une page…', 'Ouvrir dans un nouvel onglet',
             'Choisir', 'Médiathèque', 'Glisse tes images ici ou clique pour choisir', 'Envoi en cours…', 'Envoi terminé', 'Échec de l’envoi',
             'Texte alternatif enregistré.', 'Cette image est utilisée ici :', 'Supprimer quand même ?', 'Supprimer définitivement ?',
-            'Lien copié !', 'Copier', 'Fermer', 'Aucune image pour l’instant.', 'Afficher plus', '{n} sélectionné(s)', 'Supprimer {n} contenus ?', '{v} en ligne : leur adresse répondra par une erreur 404. Pour rediriger une adresse, supprime le contenu seul.', 'La page d’accueil fait partie de la sélection.', 'Erreur réseau : vérifie ta connexion.',
+            'Lien copié !', 'Copier', 'Fermer', 'Aucune image pour l’instant.', 'Afficher plus', '{n} sélectionné(s)', 'Supprimer {n} contenus ?', '{v} en ligne : leur adresse répondra par une erreur 404. Pour rediriger une adresse, supprime le contenu seul.', 'La page d’accueil fait partie de la sélection.', 'Par sécurité, {m} contenus au plus sont supprimés à la fois : relance ensuite.', 'Erreur réseau : vérifie ta connexion.',
             'Une version non enregistrée a été retrouvée. La restaurer ?', 'Version restaurée.', 'Tu as des modifications non enregistrées.',
             'Très faible', 'Faible', 'Correct', 'Solide', 'Excellent', 'Afficher', 'Masquer',
             'Aucune révision pour l’instant.', 'Contenu supprimé.', 'Supprimer ce contenu ?', 'Rediriger l’ancienne adresse vers (facultatif)',
