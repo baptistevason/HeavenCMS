@@ -43,11 +43,12 @@ $home = (string) Settings::get('home');
   <?php else: ?>
   <div class="table-wrap">
     <table class="list">
-      <thead><tr><th><?= e(t('Titre')) ?></th><th><?= e(t('Statut')) ?></th><th>SEO</th><th>GEO</th><th><?= e(t('Modifié')) ?></th><th><span class="sr-only"><?= e(t('Actions')) ?></span></th></tr></thead>
+      <thead><tr><th class="sel"><input type="checkbox" data-sel-all aria-label="<?= e(t('Tout sélectionner')) ?>"></th><th><?= e(t('Titre')) ?></th><th><?= e(t('Statut')) ?></th><th>SEO</th><th>GEO</th><th><?= e(t('Modifié')) ?></th><th><span class="sr-only"><?= e(t('Actions')) ?></span></th></tr></thead>
       <tbody>
       <?php foreach ($v['entries'] as $e): ?>
         <?php $visible = Content::visible($e); $path = Content::path($e); ?>
         <tr data-row="<?= e($e['id']) ?>">
+          <td class="sel"><input type="checkbox" data-sel value="<?= e($e['id']) ?>" data-visible="<?= $visible ? '1' : '' ?>" data-home="<?= $e['id'] === $home ? '1' : '' ?>" aria-label="<?= e(t('Sélectionner « {title} »', ['title' => $e['title']])) ?>"></td>
           <td class="title-cell">
             <a href="<?= e(admin_url('edit/' . $e['id'])) ?>"><?= e($e['title']) ?></a>
             <small><?= e($types[$e['type']] ?? t('Page')) ?><?= ($e['price'] ?? '') !== '' ? ' · ' . e(Shop::money((string) $e['price'], \Heaven\I18n::lang() === 'zh' ? 'en' : \Heaven\I18n::lang())) : '' ?><?= $e['id'] === $home ? ' · ' . Icons::svg('home') . e(t('Accueil')) : '' ?> · <?= e($path) ?><?= $e['lang'] !== Settings::get('lang') ? ' · ' . e(strtoupper($e['lang'])) : '' ?><?= $e['noindex'] ? ' · noindex' : '' ?></small>
@@ -68,6 +69,11 @@ $home = (string) Settings::get('home');
       <?php endforeach ?>
       </tbody>
     </table>
+  </div>
+  <div class="bulk-bar" id="bulk-bar" hidden role="region" aria-label="<?= e(t('Actions sur la sélection')) ?>">
+    <span class="bulk-count" id="bulk-count" aria-live="polite"></span>
+    <button class="btn btn-sm" type="button" data-bulk-clear><?= e(t('Tout désélectionner')) ?></button>
+    <button class="btn btn-sm btn-bad" type="button" data-bulk-delete><?= Icons::svg('trash') ?><?= e(t('Supprimer la sélection')) ?></button>
   </div>
   <?php if ($v['pages'] > 1): ?>
     <?php

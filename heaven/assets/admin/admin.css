@@ -1022,3 +1022,10 @@ tr.leaving{animation:leave .22s var(--ease) forwards}
 .pager{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-top:1rem}
 .pager-links{display:flex;gap:.3rem;align-items:center;flex-wrap:wrap}
 .more-row{grid-column:1/-1;justify-self:center;margin-top:.5rem}
+
+.sel{width:2.6rem;padding-right:0!important}
+.sel input{width:1.1rem;height:1.1rem;cursor:pointer;accent-color:var(--brand)}
+table.list tr.is-selected td{background:color-mix(in srgb,var(--brand) 7%,transparent)}
+.bulk-bar{position:sticky;bottom:1rem;z-index:5;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:1rem;padding:.7rem 1rem;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 28px -12px rgb(20 20 40 / .35)}
+.bulk-bar[hidden]{display:none}
+.bulk-count{font-weight:600;margin-right:auto}

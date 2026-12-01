@@ -67,6 +67,7 @@ final class Admin
             'POST /api/save' => [AdminContent::class, 'save', 'content'],
             'POST /api/analyze' => [AdminContent::class, 'analyze', 'content'],
             'POST /api/delete' => [AdminContent::class, 'delete', 'content'],
+            'POST /api/delete-many' => [AdminContent::class, 'deleteMany', 'content'],
             'POST /api/duplicate' => [AdminContent::class, 'duplicate', 'content'],
             'GET /api/revisions/([a-z0-9]+)' => [AdminContent::class, 'revisions', 'content'],
             'GET /api/revision/([a-z0-9]+)/([a-z0-9-]+)' => [AdminContent::class, 'revision', 'content'],
